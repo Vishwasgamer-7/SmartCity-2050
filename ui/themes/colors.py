@@ -1,0 +1,12 @@
+"""Color constants for the SmartCity dashboard theme."""
+
+PRIMARY = "#2A9DF4"
+SECONDARY = "#34C759"
+BACKGROUND = "#0B1220"
+CARD = "#121C2D"
+TEXT = "#F5F7FA"
+TEXT_MUTED = "#8EA0B8"
+SUCCESS = "#34C759"
+WARNING = "#F5B700"
+DANGER = "#FF5C5C"
+BORDER = "#24324A"
