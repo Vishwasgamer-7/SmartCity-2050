@@ -1,12 +1,37 @@
-"""Color constants for the SmartCity dashboard theme."""
+"""Color constants for the SmartCity 2050 UI."""
 
-PRIMARY = "#2A9DF4"
-SECONDARY = "#34C759"
-BACKGROUND = "#0B1220"
-CARD = "#121C2D"
-TEXT = "#F5F7FA"
-TEXT_MUTED = "#8EA0B8"
-SUCCESS = "#34C759"
-WARNING = "#F5B700"
-DANGER = "#FF5C5C"
-BORDER = "#24324A"
+from typing import Final
+
+COLORS: Final[dict[str, str]] = {
+    "BACKGROUND": "#07111f",
+    "SURFACE": "#0f1b2c",
+    "SURFACE_ALT": "#13253d",
+    "SURFACE_ELEVATED": "#1b3046",
+    "TEXT_PRIMARY": "#f5f7fb",
+    "TEXT_SECONDARY": "#a8b5c8",
+    "TEXT_MUTED": "#75839a",
+    "ACCENT_BLUE": "#4ea3ff",
+    "ACCENT_GREEN": "#53d68c",
+    "ACCENT_WHITE": "#f2f7ff",
+    "SUCCESS": "#53d68c",
+    "WARNING": "#f2c94c",
+    "DANGER": "#ff6f61",
+    "INFO": "#4ea3ff",
+    "BORDER": "#23364c",
+    "OVERLAY": "#0b1425",
+    "SHADOW": "#03070d",
+    "TRANSPARENT": "#00000000",
+}
+
+PRIMARY = COLORS["ACCENT_BLUE"]
+SECONDARY = COLORS["ACCENT_GREEN"]
+BACKGROUND = COLORS["BACKGROUND"]
+CARD = COLORS["SURFACE"]
+TEXT = COLORS["TEXT_PRIMARY"]
+TEXT_MUTED = COLORS["TEXT_MUTED"]
+SUCCESS = COLORS["SUCCESS"]
+WARNING = COLORS["WARNING"]
+DANGER = COLORS["DANGER"]
+BORDER = COLORS["BORDER"]
+
+__all__ = ["COLORS", "PRIMARY", "SECONDARY", "BACKGROUND", "CARD", "TEXT", "TEXT_MUTED", "SUCCESS", "WARNING", "DANGER", "BORDER"]
