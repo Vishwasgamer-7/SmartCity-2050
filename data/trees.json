@@ -1,0 +1,6 @@
+{
+    "trees": [
+        {"id": 1, "species": "Oak", "position": {"x": 10, "y": 20, "z": 0}},
+        {"id": 2, "species": "Pine", "position": {"x": 30, "y": 40, "z": 0}}
+    ]
+}

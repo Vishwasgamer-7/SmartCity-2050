@@ -179,3 +179,27 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# Blender
+*.blend1
+*.blend2
+*.blend@
+*.blend.tmp
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# VS Code
+.vscode/
+
+# JetBrains
+.idea/
+
+# Logs
+*.log# Blender autosaves
+*.blend~
+
+# Python cache
+*.pyo

@@ -1,0 +1,9 @@
+{
+    "simulation_speed_ms": 1000,
+    "blender_host": "localhost",
+    "blender_port": 8080,
+    "blender_enabled": false,
+    "theme": "dark",
+    "log_level": "INFO",
+    "auto_save_interval_sec": 60
+}

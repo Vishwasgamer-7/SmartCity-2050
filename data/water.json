@@ -1,0 +1,5 @@
+{
+    "storage_m3": 100000,
+    "rain_collected_m3": 5000,
+    "consumption_m3_per_day": 2000
+}

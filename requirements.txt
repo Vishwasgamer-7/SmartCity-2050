@@ -1,0 +1,8 @@
+# SmartCity 2050 - Dependencies
+# Python 3.12+
+
+customtkinter>=5.2.0
+matplotlib>=3.8.0
+numpy>=1.26.0
+pillow>=10.0.0
+pytest>=8.0.0
