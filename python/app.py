@@ -26,22 +26,29 @@ def setup_logging(level: str = "INFO") -> None:
     logger.info("Logging configured at level %s", level)
 
 
-def run_app(data_dir: Optional[Path] = None) -> None:
-    """Compose and run the SmartCity 2050 application components."""
-    settings = SettingsManager()
+def run_app(data_dir: Optional[Path] = None, *, start_gui: bool = False) -> None:
+    """Compose and run the SmartCity 2050 application components.
+
+    Args:
+        data_dir: Optional path override for data files.
+        start_gui: When True, start the dashboard mainloop after initialization.
+    """
+    settings = SettingsManager(config_path=data_dir / "settings.json" if data_dir else None)
     setup_logging(settings.settings.log_level)
 
-    blender = BlenderController(host=settings.settings.blender_host, port=settings.settings.blender_port, enabled=settings.settings.blender_enabled)
+    blender = BlenderController(
+        host=settings.settings.blender_host,
+        port=settings.settings.blender_port,
+        enabled=settings.settings.blender_enabled,
+    )
     sim = SimulationEngine(blender=blender)
     advisor = AIAdvisor()
     dashboard = DashboardApp()
 
-    # Example initial update
     state = sim.get_state()
     recommendations = advisor.recommend(state)
     logger.info("Initial recommendations: %s", recommendations)
 
-    # Build a metrics mapping for the dashboard placeholder
     metrics = {
         "air_quality": state["environment"].get("aqi"),
         "co2_emissions": 0.0,
@@ -57,8 +64,9 @@ def run_app(data_dir: Optional[Path] = None) -> None:
 
     dashboard.update(metrics)
 
-    # Note: Running the dashboard mainloop is optional here. For headless testing,
-    # we do not start the mainloop automatically to keep the function testable.
-    # To run the GUI, call `dashboard.run()` from a dedicated script or CLI command.
+    if start_gui:
+        logger.info("Starting dashboard GUI")
+        dashboard.run()
+        return
 
     logger.info("Application initialized (GUI not started automatically)")

@@ -4,6 +4,12 @@ This file documents the primary Python API surface for the SmartCity 2050
 application. These are high-level descriptions; for detailed behavior, consult
 source code docstrings and unit tests.
 
+Application Entry Points
+------------------------
+- `python.main.main(argv=None) -> int` - Parses CLI arguments and starts the app.
+- `python.app.run_app(data_dir=None, start_gui=False)` - Initializes the simulation stack and optionally launches the dashboard GUI.
+- `python.app.setup_logging(level="INFO")` - Configures logging for the application.
+
 SimulationEngine
 ----------------
 - `SimulationEngine(blender: BlenderController|None)` - Create engine instance.
@@ -39,8 +45,8 @@ AIAdvisor
 Calculations
 ------------
 - Several functions exist for computing KPIs (AQI, CO2, energy mix, water, happiness,
-  traffic, sustainability). Currently they return placeholder values and are
-  intended to be implemented with domain models.
+  traffic, sustainability). They currently return lightweight heuristics and are
+  intended to be replaced with domain models later.
 
 Settings
 --------
@@ -54,5 +60,3 @@ Data Files
 ----------
 - Located under `data/` (city.json, trees.json, traffic.json, water.json, solar.json,
   buildings.json, scores.json, settings.json)
-
-"""
