@@ -129,3 +129,31 @@ class SimulationEngine:
             "traffic": self.state.traffic,
             "services": self.state.services,
         }
+    def add_tree(self):
+        """Simple dashboard action."""
+        self.env.change_green_cover(1)
+        self.env.update_aqi(max(0, self.env.state.aqi - 5))
+        self._update_state()
+
+    def add_solar_panel(self):
+        """Simple dashboard action."""
+        self.energy.generate_solar(5)
+        self._update_state()
+
+    def add_water_tank(self):
+        """Simple dashboard action."""
+        self.water.collect_rainwater(5000)
+        self._update_state()
+
+    def add_recycling_bin(self):
+        """Improve recycling."""
+        self.state.services["recycling"] = min(
+            100,
+            self.state.services.get("recycling", 50) + 5,
+        )
+        self._update_state()
+
+    def add_ev_charger(self):
+        """Reduce traffic slightly."""
+        self.traffic.optimize_signals()
+        self._update_state()
