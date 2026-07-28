@@ -421,6 +421,17 @@ class DashboardApp:
         if self.on_settings:
             self.on_settings()
 
+    def _update_text_widget(self, widget: Any, content: str) -> None:
+        if widget is None:
+            return
+        try:
+            widget.configure(state="normal")
+            widget.delete("1.0", "end")
+            widget.insert("1.0", content)
+            widget.configure(state="disabled")
+        except Exception as exc:  # pragma: no cover - GUI variability
+            logger.debug("Unable to update widget: %s", exc)
+
     def set_recommendations(self, recommendations: list[str] | str | None) -> None:
         if recommendations is None:
             recommendations = []
@@ -431,14 +442,11 @@ class DashboardApp:
         if self.recommendations_text is None:
             return
 
-        self.recommendations_text.configure(state="normal")
-        self.recommendations_text.delete("1.0", "end")
         if recommendations:
             content = "\n".join(f"• {item}" for item in recommendations)
         else:
             content = "• No new recommendations"
-        self.recommendations_text.insert("1.0", content)
-        self.recommendations_text.configure(state="disabled")
+        self._update_text_widget(self.recommendations_text, content)
 
     def append_activity(self, action: str, result: str | None = None) -> None:
         if not action:
@@ -449,12 +457,8 @@ class DashboardApp:
         self._pending_activity = [f"{entry['time']} | {entry['action']} | {entry['result']}" for entry in self.activity_log]
         if self.activity_text is None:
             return
-        self.activity_text.configure(state="normal")
-        self.activity_text.delete("1.0", "end")
-        for entry in self.activity_log:
-            self.activity_text.insert("end", f"{entry['time']} | {entry['action']} | {entry['result']}\n")
-        self.activity_text.see("end")
-        self.activity_text.configure(state="disabled")
+        content = "\n".join(f"{entry['time']} | {entry['action']} | {entry['result']}" for entry in self.activity_log)
+        self._update_text_widget(self.activity_text, content)
 
     def notify(self, message: str, level: str = "info") -> None:
         if not message:
@@ -463,14 +467,16 @@ class DashboardApp:
         color = "#34d399" if level == "success" else "#f59e0b" if level == "warning" else "#60a5fa"
         if self.notification_label is not None:
             self.notification_label.configure(text=f"{icon} {message}", text_color=color)
+        if self.status_label is not None:
+            self.status_label.configure(text=f"● {message}", text_color=color)
         if self._notification_id is not None and self.root is not None:
             self.root.after_cancel(self._notification_id)
         if self.root is not None:
-            self._notification_id = self.root.after(3000, lambda: self.notification_label.configure(text=""))
+            self._notification_id = self.root.after(3000, lambda: self.notification_label.configure(text="") if self.notification_label is not None else None)
 
     def set_status(self, message: str) -> None:
         if self.status_label is not None:
-            self.status_label.configure(text=f"● {message}")
+            self.status_label.configure(text=f"● {message}", text_color="#60a5fa")
 
     def set_theme(self, theme: str) -> None:
         if ctk is None:

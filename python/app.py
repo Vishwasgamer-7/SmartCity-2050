@@ -43,17 +43,22 @@ def run_app(data_dir: Optional[Path] = None, *, start_gui: bool = False) -> None
     state_path = (data_dir or Path(__file__).resolve().parent.parent / "data") / "city_state.json"
 
     def build_metrics(state: dict) -> dict[str, float | int]:
+        environment = state.get("environment", {})
+        energy = state.get("energy", {})
+        water = state.get("water", {})
+        traffic = state.get("traffic", {})
+        services = state.get("services", {})
         return {
-            "air_quality": state["environment"].get("aqi", 0),
-            "co2_emissions": state["environment"].get("aqi", 0) * 0.2,
-            "renewable_energy": state["energy"].get("solar_mw", 0.0),
-            "water_level": state["water"].get("storage_m3", 0.0),
-            "citizen_happiness": 75.0 + (state["environment"].get("green_cover_pct", 0.0) / 10.0),
-            "traffic_density": state["traffic"].get("congestion_index", 0.0),
-            "waste_recycling": state["services"].get("recycling", 0.0),
-            "population": state["traffic"].get("vehicle_count", 0) // 100,
-            "electricity_usage": state["energy"].get("demand_mw", 0.0),
-            "sustainability_score": min(100.0, 50.0 + state["environment"].get("green_cover_pct", 0.0) * 0.4 + state["energy"].get("solar_mw", 0.0) * 2.0),
+            "air_quality": environment.get("aqi", 0),
+            "co2_emissions": environment.get("aqi", 0) * 0.2,
+            "renewable_energy": energy.get("solar_mw", 0.0),
+            "water_level": water.get("storage_m3", 0.0),
+            "citizen_happiness": 75.0 + (environment.get("green_cover_pct", 0.0) / 10.0),
+            "traffic_density": traffic.get("congestion_index", 0.0),
+            "waste_recycling": services.get("recycling", 0.0),
+            "population": traffic.get("vehicle_count", 0) // 100,
+            "electricity_usage": energy.get("demand_mw", 0.0),
+            "sustainability_score": min(100.0, 50.0 + environment.get("green_cover_pct", 0.0) * 0.4 + energy.get("solar_mw", 0.0) * 2.0),
         }
 
     def refresh_dashboard() -> None:
@@ -65,7 +70,12 @@ def run_app(data_dir: Optional[Path] = None, *, start_gui: bool = False) -> None
 
     def handle_action(label: str, action: Callable[[], None], result: str) -> None:
         logger.info("Executing dashboard action: %s", label)
-        action()
+        try:
+            action()
+        except Exception as exc:  # pragma: no cover - runtime guard
+            logger.exception("Dashboard action '%s' failed: %s", label, exc)
+            dashboard.notify(f"{label} failed: {exc}", "warning")
+            return
         refresh_dashboard()
         dashboard.append_activity(label, result)
         dashboard.notify(result, "success")
