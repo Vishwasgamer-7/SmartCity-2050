@@ -5,6 +5,7 @@ Sets up logging, configuration, simulation engine, AI advisor and dashboard.
 Provides a `run_app` function which wires components together.
 """
 
+import json
 import logging
 from pathlib import Path
 from typing import Callable, Optional
@@ -39,6 +40,7 @@ def run_app(data_dir: Optional[Path] = None, *, start_gui: bool = False) -> None
     sim = SimulationEngine(blender=blender)
     advisor = AIAdvisor()
     dashboard = DashboardApp()
+    state_path = (data_dir or Path(__file__).resolve().parent.parent / "data") / "city_state.json"
 
     def build_metrics(state: dict) -> dict[str, float | int]:
         return {
@@ -61,11 +63,12 @@ def run_app(data_dir: Optional[Path] = None, *, start_gui: bool = False) -> None
         dashboard.update(metrics, recommendations=recommendations)
         logger.debug("Dashboard refreshed with state %s", state)
 
-    def handle_action(label: str, action: Callable[[], None]) -> None:
+    def handle_action(label: str, action: Callable[[], None], result: str) -> None:
         logger.info("Executing dashboard action: %s", label)
         action()
         refresh_dashboard()
-        dashboard.append_activity(label)
+        dashboard.append_activity(label, result)
+        dashboard.notify(result, "success")
 
     def plant_tree() -> None:
         sim.plant_tree({"x": 0.0, "y": 0.0, "z": 0.0})
@@ -82,11 +85,54 @@ def run_app(data_dir: Optional[Path] = None, *, start_gui: bool = False) -> None
     def add_recycling_center() -> None:
         sim.add_recycling_center({"x": 0.0, "y": 0.0, "z": 0.0})
 
-    dashboard.on_tree = lambda: handle_action("Planted a tree", plant_tree)
-    dashboard.on_solar = lambda: handle_action("Added a solar panel", add_solar_panel)
-    dashboard.on_water = lambda: handle_action("Added a water tank", add_water_tank)
-    dashboard.on_ev = lambda: handle_action("Added an EV charger", add_ev_charger)
-    dashboard.on_recycle = lambda: handle_action("Added a recycling center", add_recycling_center)
+    def save_city() -> None:
+        state = sim.get_state()
+        state_path.parent.mkdir(parents=True, exist_ok=True)
+        with state_path.open("w", encoding="utf-8") as handle:
+            json.dump(state, handle, indent=2)
+        dashboard.notify("City saved", "success")
+        logger.info("City state saved to %s", state_path)
+
+    def load_city() -> None:
+        if not state_path.exists():
+            dashboard.notify("No saved city found", "warning")
+            return
+        with state_path.open("r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        sim.state.environment = payload.get("environment", sim.state.environment)
+        sim.state.energy = payload.get("energy", sim.state.energy)
+        sim.state.water = payload.get("water", sim.state.water)
+        sim.state.traffic = payload.get("traffic", sim.state.traffic)
+        sim.state.services = payload.get("services", sim.state.services)
+        sim.env.state = type(sim.env.state)(**sim.state.environment)
+        sim.energy.state = type(sim.energy.state)(**sim.state.energy)
+        sim.water.state = type(sim.water.state)(**sim.state.water)
+        sim.traffic.state = type(sim.traffic.state)(**sim.state.traffic)
+        refresh_dashboard()
+        dashboard.notify("City loaded", "success")
+        logger.info("Loaded city state from %s", state_path)
+
+    def reset_city() -> None:
+        nonlocal sim
+        sim = SimulationEngine(blender=blender)
+        dashboard.notify("City reset", "success")
+        refresh_dashboard()
+
+    def apply_settings(payload: dict[str, object]) -> None:
+        if payload.get("theme") in {"dark", "light"}:
+            dashboard.set_theme(str(payload["theme"]))
+        if payload.get("simulation_speed_ms") is not None:
+            logger.info("Simulation speed updated to %s", payload["simulation_speed_ms"])
+
+    dashboard.on_tree = lambda: handle_action("Tree planted", plant_tree, "Tree planted successfully")
+    dashboard.on_solar = lambda: handle_action("Solar panel installed", add_solar_panel, "Solar panel installed")
+    dashboard.on_water = lambda: handle_action("Water tank added", add_water_tank, "Water tank added")
+    dashboard.on_ev = lambda: handle_action("EV charger added", add_ev_charger, "EV charger added")
+    dashboard.on_recycle = lambda: handle_action("Recycling center added", add_recycling_center, "Recycling center added")
+    dashboard.on_save = save_city
+    dashboard.on_load = load_city
+    dashboard.on_reset = reset_city
+    dashboard.on_settings = lambda: dashboard.open_settings_window(settings, apply_settings)
 
     state = sim.get_state()
     recommendations = advisor.recommend(state)
